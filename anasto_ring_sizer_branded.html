@@ -1,0 +1,236 @@
+
+<style>
+*{box-sizing:border-box}
+.app{padding:0;font-family:var(--font-sans)}
+
+.header{background:#111;border-radius:var(--border-radius-lg);padding:1.5rem 2rem;margin-bottom:1.25rem;display:flex;align-items:center;gap:1.5rem}
+.logo-svg{flex-shrink:0}
+.header-text h1{font-size:22px;font-weight:500;color:#fff;margin:0 0 2px}
+.header-text p{font-size:13px;color:#888;margin:0}
+
+.input-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1.5rem;margin-bottom:1rem}
+.input-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.field label{display:block;font-size:12px;color:var(--color-text-secondary);margin-bottom:6px;font-weight:500}
+.field input{width:100%}
+.field .hint{font-size:11px;color:var(--color-text-secondary);margin-top:5px}
+.calc-btn{width:100%;margin-top:1rem;background:#C0392B;color:#fff;border:none;border-radius:var(--border-radius-md);padding:10px 0;font-size:14px;font-weight:500;cursor:pointer;transition:background 0.15s}
+.calc-btn:hover{background:#A93226}
+.calc-btn:active{transform:scale(0.99)}
+
+.alert{border-radius:var(--border-radius-md);padding:.75rem 1rem;font-size:13px;margin-bottom:1rem;display:none;line-height:1.5}
+.alert-warn{background:#FAEEDA;color:#633806;border:0.5px solid #EF9F27}
+.alert-err{background:#FCEBEB;color:#791F1F;border:0.5px solid #E24B4A}
+.alert-ok{background:#EAF3DE;color:#27500A;border:0.5px solid #639922}
+
+.results{display:none}
+
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:1.25rem}
+.stat{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:.75rem 1rem;border-left:3px solid #C0392B}
+.stat-label{font-size:11px;color:var(--color-text-secondary);margin-bottom:4px}
+.stat-val{font-size:16px;font-weight:500;color:var(--color-text-primary)}
+
+.ring-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:1.25rem}
+.ring-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1.25rem}
+.ring-card.recommended{border:2px solid #C0392B}
+.ring-icon{width:40px;height:40px;margin-bottom:10px}
+.ring-label{font-size:11px;color:var(--color-text-secondary);font-weight:500;margin-bottom:4px}
+.ring-size{font-size:26px;font-weight:500;color:var(--color-text-primary);margin-bottom:2px}
+.ring-sub{font-size:12px;color:var(--color-text-secondary);line-height:1.5}
+
+.badge{display:inline-block;font-size:10px;padding:2px 7px;border-radius:var(--border-radius-md);font-weight:500;margin-top:6px}
+.bg{background:#EAF3DE;color:#27500A}
+.br{background:#FCEBEB;color:#791F1F}
+.ba{background:#FAEEDA;color:#633806}
+.bi{background:#E6F1FB;color:#0C447C}
+.rec-badge{background:#C0392B;color:#fff;font-size:10px;padding:2px 7px;border-radius:var(--border-radius-md);font-weight:500;display:inline-block;margin-top:6px}
+
+.section-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1.25rem;margin-bottom:1.25rem}
+.section-head{font-size:12px;font-weight:500;color:var(--color-text-secondary);margin:0 0 10px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{font-size:11px;font-weight:500;color:var(--color-text-secondary);padding:5px 8px;border-bottom:0.5px solid var(--color-border-tertiary);text-align:left}
+td{padding:6px 8px;border-bottom:0.5px solid var(--color-border-tertiary);color:var(--color-text-primary)}
+tr:last-child td{border-bottom:none}
+tr.best-row td{background:var(--color-background-secondary)}
+tr.best-row td:first-child{border-left:3px solid #C0392B}
+
+.footer{font-size:11px;color:var(--color-text-secondary);line-height:1.6;border-top:0.5px solid var(--color-border-tertiary);padding-top:1rem;margin-top:.5rem}
+</style>
+
+<h2 class="sr-only">Anasto-Ring surgical sizing calculator — enter aortic measurements to get recommended ring sizes</h2>
+
+<div class="app">
+
+  <div class="header">
+    <svg class="logo-svg" width="56" height="56" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="50" cy="50" r="38" stroke="#C0392B" stroke-width="14" fill="none"/>
+      <path d="M50 12 C54 8, 60 10, 58 16" stroke="#C0392B" stroke-width="5" stroke-linecap="round" fill="none"/>
+    </svg>
+    <div class="header-text">
+      <h1>Anasto-Ring</h1>
+      <p>Surgical ring sizing calculator</p>
+    </div>
+  </div>
+
+  <div class="input-card">
+    <div class="input-grid">
+      <div class="field">
+        <label>Aortic inner diameter (mm)</label>
+        <input type="number" id="aID" min="20" max="50" step="1" placeholder="e.g. 32">
+        <div class="hint">Measured lumen diameter from preoperative imaging</div>
+      </div>
+      <div class="field">
+        <label>Aortic wall thickness (mm)</label>
+        <input type="number" id="wt" min="0.5" max="10" step="0.1" placeholder="e.g. 2.0">
+        <div class="hint">From preoperative imaging or intraoperative assessment</div>
+      </div>
+    </div>
+    <button class="calc-btn" onclick="calculate()">Calculate ring sizes</button>
+  </div>
+
+  <div id="alertWarn" class="alert alert-warn"></div>
+  <div id="alertErr" class="alert alert-err"></div>
+  <div id="alertOk" class="alert alert-ok"></div>
+
+  <div class="results" id="results">
+
+    <div class="stat-grid" id="statGrid"></div>
+
+    <div class="ring-grid">
+      <div class="ring-card" id="innerCard">
+        <svg class="ring-icon" viewBox="0 0 40 40" fill="none">
+          <circle cx="20" cy="20" r="14" stroke="#888" stroke-width="5" fill="none"/>
+          <circle cx="20" cy="20" r="7" fill="#C0392B" opacity="0.15"/>
+          <circle cx="20" cy="20" r="3" fill="#C0392B"/>
+        </svg>
+        <div class="ring-label">Inner ring</div>
+        <div class="ring-size" id="innerSize">—</div>
+        <div class="ring-sub" id="innerSub"></div>
+        <div id="innerBadge"></div>
+      </div>
+      <div class="ring-card" id="outerCard">
+        <svg class="ring-icon" viewBox="0 0 40 40" fill="none">
+          <circle cx="20" cy="20" r="17" stroke="#C0392B" stroke-width="5" fill="none"/>
+          <circle cx="20" cy="20" r="10" stroke="#ddd" stroke-width="2" fill="none" stroke-dasharray="3 2"/>
+        </svg>
+        <div class="ring-label">Outer ring — recommended</div>
+        <div class="ring-size" id="outerSize">—</div>
+        <div class="ring-sub" id="outerSub"></div>
+        <div id="outerBadge"></div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-head">All outer ring options — 2 mm steps</div>
+      <table>
+        <thead>
+          <tr>
+            <th>Outer ring ID (mm)</th>
+            <th>Comp / side (mm)</th>
+            <th>Diam diff (mm)</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="outerTableBody"></tbody>
+      </table>
+    </div>
+
+    <div class="footer">
+      Compression range: 0.5–1.2 mm per side &nbsp;·&nbsp; Inner ring thickness 1 mm &nbsp;·&nbsp; Outer ring thickness 1.5 mm &nbsp;·&nbsp; Dacron graft 0.7 mm &nbsp;·&nbsp; Available outer ring IDs: 29–41 mm in 2 mm steps
+    </div>
+  </div>
+</div>
+
+<script>
+const innerRingSizes=[25,27,29,31,33];
+const innerRingGraftMap={25:26,27:28,29:30,31:32,33:34};
+const outerRingSizes=[29,31,33,35,37,39,41];
+const innerT=1,outerT=1.5,dacron=0.7,minComp=0.5,maxComp=1.2;
+
+function nearest(val,arr){return arr.reduce((a,b)=>Math.abs(b-val)<Math.abs(a-val)?b:a)}
+
+function compStatus(comp){
+  if(comp>=minComp&&comp<=maxComp) return 'valid';
+  if(Math.abs(comp-minComp)<0.15||Math.abs(comp-maxComp)<0.15) return 'marginal';
+  return comp<minComp?'under':'over';
+}
+
+function badgeHTML(comp){
+  const s=compStatus(comp);
+  if(s==='valid') return '<span class="badge bg">Valid</span>';
+  if(s==='marginal') return '<span class="badge ba">Marginal</span>';
+  if(s==='under') return '<span class="badge br">Under-compressed</span>';
+  return '<span class="badge br">Over-compressed</span>';
+}
+
+function hideAlerts(){
+  ['alertWarn','alertErr','alertOk'].forEach(id=>{
+    const el=document.getElementById(id);
+    el.style.display='none';el.textContent='';
+  });
+}
+function showAlert(id,msg){const el=document.getElementById(id);el.innerHTML=msg;el.style.display='block'}
+
+function calculate(){
+  hideAlerts();
+  document.getElementById('results').style.display='none';
+  const aID=parseFloat(document.getElementById('aID').value);
+  const wt=parseFloat(document.getElementById('wt').value);
+
+  if(isNaN(aID)||isNaN(wt)){showAlert('alertErr','Please enter both values.');return}
+  if(aID<20||aID>50){showAlert('alertErr','Aortic inner diameter must be between 20 and 50 mm.');return}
+  if(wt<0.5||wt>10){showAlert('alertErr','Wall thickness must be between 0.5 and 10 mm.');return}
+
+  const aOD=aID+2*wt;
+  const innerRingID=nearest(aID,innerRingSizes);
+  const innerRingOD=innerRingID+2*innerT;
+  const graftSize=innerRingGraftMap[innerRingID]||(innerRingID+1);
+  const minOID=aOD-2*maxComp;
+  const maxOID=aOD-2*minComp;
+  const bestOuter=nearest((minOID+maxOID)/2,outerRingSizes);
+  const bestComp=(aOD-bestOuter)/2;
+  const bestDiam=aOD-bestOuter;
+  const innerExact=innerRingSizes.includes(aID);
+  const status=compStatus(bestComp);
+
+  if(!innerExact) showAlert('alertWarn',`Aortic ID ${aID} mm does not exactly match an available inner ring. Nearest available size (${innerRingID} mm ID) selected — verify fit intraoperatively.`);
+  if(status==='valid'){
+    showAlert('alertOk',`Valid pairing found. Outer ring ID <strong>${bestOuter} mm</strong> gives <strong>${bestComp.toFixed(2)} mm</strong> compression per side.`);
+  } else if(status==='marginal'){
+    showAlert('alertWarn',`Recommended outer ring is at the edge of the valid compression range. Verify compression intraoperatively.`);
+  } else {
+    showAlert('alertErr',`No available outer ring falls within the valid compression range (0.5–1.2 mm/side) for this anatomy.`);
+  }
+
+  document.getElementById('statGrid').innerHTML=[
+    ['Aortic OD',aOD.toFixed(1)+' mm'],
+    ['Valid outer ID range',minOID.toFixed(1)+'–'+maxOID.toFixed(1)+' mm'],
+    ['Stack thickness',(innerT+dacron+wt+outerT).toFixed(1)+' mm'],
+    ['Compression target','0.5–1.2 mm/side'],
+  ].map(([l,v])=>`<div class="stat"><div class="stat-label">${l}</div><div class="stat-val">${v}</div></div>`).join('');
+
+  document.getElementById('innerSize').textContent=innerRingID+' mm ID';
+  document.getElementById('innerSub').textContent=`OD ${innerRingOD} mm · ${graftSize} mm Dacron graft`;
+  document.getElementById('innerBadge').innerHTML=innerExact?'<span class="badge bg">Exact match</span>':'<span class="badge ba">Nearest available</span>';
+
+  document.getElementById('outerSize').textContent=bestOuter+' mm ID';
+  document.getElementById('outerSub').textContent=`${bestComp.toFixed(2)} mm/side · ${bestDiam.toFixed(1)} mm diameter difference`;
+  document.getElementById('outerBadge').innerHTML=(status==='valid'?'<span class="rec-badge">Recommended</span>':badgeHTML(bestComp));
+  document.getElementById('outerCard').className='ring-card'+(status==='valid'?' recommended':'');
+
+  document.getElementById('outerTableBody').innerHTML=outerRingSizes.map(s=>{
+    const c=(aOD-s)/2;
+    const isBest=s===bestOuter;
+    return`<tr class="${isBest?'best-row':''}">
+      <td>${s}${isBest?' ★':''}</td>
+      <td>${c.toFixed(2)}</td>
+      <td>${(aOD-s).toFixed(1)}</td>
+      <td>${badgeHTML(c)}</td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('results').style.display='block';
+}
+
+document.getElementById('aID').addEventListener('keydown',e=>{if(e.key==='Enter')calculate()});
+document.getElementById('wt').addEventListener('keydown',e=>{if(e.key==='Enter')calculate()});
+</script>
